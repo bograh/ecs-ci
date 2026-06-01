@@ -1,0 +1,12 @@
+{
+  "template-file-path": "infra/ecs-alb.yaml",
+  "parameters": {
+    "ProjectName": "ecs-lab",
+    "Environment": "prod"
+  },
+  "tags": {
+    "Project": "ecs-lab",
+    "Environment": "prod",
+    "ManagedBy": "CloudFormation-GitSync"
+  }
+}

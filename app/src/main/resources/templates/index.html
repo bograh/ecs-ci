@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECS Lab - Bernard Ograh</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #232f3e 0%, #1a252f 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 3rem 3.5rem;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+            max-width: 520px;
+            width: 90%;
+        }
+        .aws-icon { font-size: 3.5rem; margin-bottom: 1.25rem; }
+        h1 { color: #232f3e; font-size: 2.2rem; margin-bottom: 0.5rem; font-weight: 700; }
+        .lab-name {
+            color: #ff9900;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.75rem;
+            line-height: 1.4;
+        }
+        .badge {
+            display: inline-block;
+            background: #232f3e;
+            color: #ff9900;
+            padding: 0.45rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="aws-icon">&#9729;&#65039;</div>
+        <h1>Bernard Ograh</h1>
+        <p class="lab-name">Running Containers on AWS<br>ECS CI/CD</p>
+        <span class="badge">Deployed via ECS Fargate</span>
+    </div>
+</body>
+</html>

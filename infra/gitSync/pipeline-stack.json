@@ -1,0 +1,10 @@
+{
+  "template-file-path": "infra/pipeline.yaml",
+  "parameters": {
+    "ProjectName": "ecs-lab"
+  },
+  "tags": {
+    "Project": "ecs-lab",
+    "ManagedBy": "CloudFormation-GitSync"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "template-file-path": "infra/iam.yaml",
+  "parameters": {
+    "ProjectName": "ecs-lab",
+    "GitHubOrg": "YOUR_GITHUB_USERNAME",
+    "GitHubAppRepo": "YOUR_APP_REPO_NAME"
+  },
+  "tags": {
+    "Project": "ecs-lab",
+    "ManagedBy": "CloudFormation-GitSync"
+  }
+}

@@ -1,0 +1,88 @@
+name: Build and Push to ECR
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'app/**'
+      - '.github/workflows/build-push.yml'
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: ecs-lab/app
+  PROJECT_NAME: ecs-lab
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-and-push:
+    name: Build and Push Container Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: GitHubActions-${{ github.run_id }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build Docker image
+        working-directory: app
+        env:
+          IMAGE_URI: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+        run: docker build --tag "$IMAGE_URI" .
+
+      - name: Fetch CloudFormation role ARNs
+        id: cfn-outputs
+        run: |
+          EXECUTION_ROLE=$(aws cloudformation describe-stacks \
+            --stack-name ${{ env.PROJECT_NAME }}-iam \
+            --query "Stacks[0].Outputs[?OutputKey=='EcsTaskExecutionRoleArn'].OutputValue" \
+            --output text)
+          TASK_ROLE=$(aws cloudformation describe-stacks \
+            --stack-name ${{ env.PROJECT_NAME }}-iam \
+            --query "Stacks[0].Outputs[?OutputKey=='EcsTaskRoleArn'].OutputValue" \
+            --output text)
+          echo "EXECUTION_ROLE=$EXECUTION_ROLE" >> "$GITHUB_OUTPUT"
+          echo "TASK_ROLE=$TASK_ROLE" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare deployment artifact
+        env:
+          IMAGE_URI: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+          EXECUTION_ROLE: ${{ steps.cfn-outputs.outputs.EXECUTION_ROLE }}
+          TASK_ROLE: ${{ steps.cfn-outputs.outputs.TASK_ROLE }}
+        run: |
+          mkdir -p deployment
+
+          cp app/appspec.yaml deployment/appspec.yaml
+
+          sed \
+            -e "s|EXECUTION_ROLE_ARN|${EXECUTION_ROLE}|g" \
+            -e "s|TASK_ROLE_ARN|${TASK_ROLE}|g" \
+            app/taskdef.json > deployment/taskdef.json
+
+          printf '{"ImageURI": "%s"}' "$IMAGE_URI" > deployment/imageDetail.json
+
+          cd deployment && zip -r ../deployment.zip .
+
+      - name: Upload deployment artifact to S3
+        run: |
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          aws s3 cp deployment.zip \
+            s3://${{ env.PROJECT_NAME }}-pipeline-artifacts-${ACCOUNT_ID}/source/deployment.zip
+
+      - name: Push image to ECR (triggers EventBridge -> CodePipeline)
+        env:
+          IMAGE_URI: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+        run: docker push "$IMAGE_URI"

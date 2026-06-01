@@ -1,0 +1,12 @@
+{
+  "template-file-path": "infra/vpc.yaml",
+  "parameters": {
+    "ProjectName": "ecs-lab",
+    "Environment": "prod"
+  },
+  "tags": {
+    "Project": "ecs-lab",
+    "Environment": "prod",
+    "ManagedBy": "CloudFormation-GitSync"
+  }
+}
